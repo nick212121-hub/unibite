@@ -101,6 +101,8 @@ function renderShell() {
   `;
 
   document.getElementById('logout-btn').addEventListener('click', async () => {
+    if (creditPollIntervalId) clearInterval(creditPollIntervalId);
+    window.removeEventListener('focus', refreshUser);
     await api.logout();
     state.user = null;
     renderAuth('login');
@@ -111,6 +113,19 @@ function renderShell() {
   });
 
   navigate(state.view);
+  startCreditPolling();
+}
+
+// Keeps the credit badge honest even when the change happened in a
+// DIFFERENT browser session (e.g. the cook approving your request while
+// you're sitting on the Feed). There's no WebSocket here, so we simply
+// re-check every few seconds, and immediately whenever this tab regains
+// focus — both are plain JS events, no reload involved.
+let creditPollIntervalId = null;
+function startCreditPolling() {
+  if (creditPollIntervalId) clearInterval(creditPollIntervalId);
+  creditPollIntervalId = setInterval(refreshUser, 8000);
+  window.addEventListener('focus', refreshUser);
 }
 
 function navigate(view) {
@@ -126,8 +141,13 @@ function navigate(view) {
 }
 
 async function refreshUser() {
-  state.user = await api.me();
-  document.querySelector('.credit-badge .coin').textContent = state.user.credits;
+  try {
+    state.user = await api.me();
+    const coin = document.querySelector('.credit-badge .coin');
+    if (coin) coin.textContent = state.user.credits;
+  } catch {
+    // session expired or logged out elsewhere — ignore, next real action will catch it
+  }
 }
 
 // ============================================
