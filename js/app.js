@@ -12,6 +12,14 @@ const state = {
 
 const root = document.getElementById('app');
 
+// The 14 major allergens the EU requires food businesses to declare
+// (https://www.eufic.org/en/healthy-living/article/list-of-the-14-most-common-food-allergens)
+const EU_ALLERGENS = [
+  'Cereals containing gluten', 'Crustaceans', 'Eggs', 'Fish', 'Peanuts',
+  'Soybeans', 'Milk', 'Nuts', 'Celery', 'Mustard',
+  'Sesame seeds', 'Sulphur dioxide and sulphites', 'Lupin', 'Molluscs',
+];
+
 // ---------- bootstrap ----------
 init();
 
@@ -86,9 +94,9 @@ function renderShell() {
     <header class="topbar">
       <div class="brand">UniBite<span class="dot">.</span></div>
       <nav id="main-nav">
-        <button data-view="feed">Feed</button>
-        <button data-view="my-listings">My listings</button>
-        <button data-view="my-requests">My requests</button>
+        <button data-view="feed">Feed <span class="notif-dot hidden" id="dot-feed"></span></button>
+        <button data-view="my-listings">My listings <span class="notif-dot hidden" id="dot-my-listings"></span></button>
+        <button data-view="my-requests">My requests <span class="notif-dot hidden" id="dot-my-requests"></span></button>
         ${state.user.role === 'admin' ? `<button data-view="admin">Admin</button>` : ''}
       </nav>
       <div class="row">
@@ -102,7 +110,9 @@ function renderShell() {
 
   document.getElementById('logout-btn').addEventListener('click', async () => {
     if (creditPollIntervalId) clearInterval(creditPollIntervalId);
+    if (notifPollIntervalId) clearInterval(notifPollIntervalId);
     window.removeEventListener('focus', refreshUser);
+    window.removeEventListener('focus', checkNotifications);
     await api.logout();
     state.user = null;
     renderAuth('login');
@@ -114,6 +124,86 @@ function renderShell() {
 
   navigate(state.view);
   startCreditPolling();
+  startNotifPolling();
+}
+
+// ============================================
+// NOTIFICATION DOTS
+// Tracks the IDs the user has already seen in
+// localStorage. Polls every 12s for new ones.
+// Dot appears on the tab, disappears when visited.
+// ============================================
+let notifPollIntervalId = null;
+
+function seenKey(tab) { return `unibite_seen_${state.user.id}_${tab}`; }
+
+function getSeenIds(tab) {
+  try { return new Set(JSON.parse(localStorage.getItem(seenKey(tab)) || '[]')); }
+  catch { return new Set(); }
+}
+
+function markAllSeen(tab, ids) {
+  localStorage.setItem(seenKey(tab), JSON.stringify([...ids]));
+}
+
+function setDot(tab, visible) {
+  const dot = document.getElementById(`dot-${tab}`);
+  if (dot) dot.classList.toggle('hidden', !visible);
+}
+
+async function checkNotifications() {
+  try {
+    // Feed — check for listing IDs not seen before
+    const listings = await api.listListings();
+    const seenFeed = getSeenIds('feed');
+    const newFeed = listings.filter((l) => !seenFeed.has(String(l.id)));
+    setDot('feed', newFeed.length > 0);
+
+    // My requests — incoming (as cook): new or changed requests
+    const incoming = await api.listRequests('incoming');
+    const seenIncoming = getSeenIds('my-requests-incoming');
+    const newIncoming = incoming.filter((r) => !seenIncoming.has(`${r.id}_${r.status}`));
+
+    // My requests — outgoing (as consumer): picked_up but not yet rated
+    const outgoing = await api.listRequests('mine');
+    const seenOutgoing = getSeenIds('my-requests-outgoing');
+    const newOutgoing = outgoing.filter(
+      (r) => r.status === 'picked_up' && !r.rating_id && !seenOutgoing.has(String(r.id))
+    );
+
+    setDot('my-requests', newIncoming.length > 0 || newOutgoing.length > 0);
+  } catch {
+    // silently ignore — polling should never break the UI
+  }
+}
+
+function clearNotifDot(tab) {
+  if (tab === 'feed') {
+    api.listListings().then((listings) => {
+      markAllSeen('feed', new Set(listings.map((l) => String(l.id))));
+      setDot('feed', false);
+    }).catch(() => {});
+  }
+  if (tab === 'my-requests') {
+    // Mark incoming (cook) requests as seen
+    api.listRequests('incoming').then((requests) => {
+      markAllSeen('my-requests-incoming', new Set(requests.map((r) => `${r.id}_${r.status}`)));
+    }).catch(() => {});
+    // Mark outgoing (consumer) picked_up unrated requests as seen
+    api.listRequests('mine').then((requests) => {
+      markAllSeen('my-requests-outgoing', new Set(
+        requests.filter((r) => r.status === 'picked_up' && !r.rating_id).map((r) => String(r.id))
+      ));
+    }).catch(() => {});
+    setDot('my-requests', false);
+  }
+}
+
+function startNotifPolling() {
+  checkNotifications();
+  if (notifPollIntervalId) clearInterval(notifPollIntervalId);
+  notifPollIntervalId = setInterval(checkNotifications, 12000);
+  window.addEventListener('focus', checkNotifications);
 }
 
 // Keeps the credit badge honest even when the change happened in a
@@ -133,6 +223,8 @@ function navigate(view) {
   document.querySelectorAll('#main-nav button').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.view === view);
   });
+
+  clearNotifDot(view);
 
   if (view === 'feed') renderFeed();
   else if (view === 'my-listings') renderMyListings();
@@ -415,8 +507,13 @@ function openListingModal(existing = null) {
           <textarea name="notes" rows="3">${existing ? escapeHtml(existing.notes || '') : ''}</textarea>
         </div>
         <div class="field">
-          <label>Known allergens (comma-separated, optional)</label>
-          <input type="text" name="allergens" placeholder="gluten, nuts, dairy" value="${existing ? escapeHtml((existing.allergens || []).join(', ')) : ''}" />
+          <label>Known allergens (optional) — EU list of 14 major allergens</label>
+          <div class="allergen-checklist">
+            ${EU_ALLERGENS.map((a) => {
+              const checked = existing && (existing.allergens || []).includes(a) ? 'checked' : '';
+              return `<label class="allergen-check"><input type="checkbox" name="allergens" value="${a}" ${checked}/> ${a}</label>`;
+            }).join('')}
+          </div>
         </div>
         ${!existing ? `
           <div class="field">
@@ -453,8 +550,12 @@ function openListingModal(existing = null) {
 
   backdrop.querySelector('#listing-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const body = Object.fromEntries(new FormData(e.target).entries());
+    const formData = new FormData(e.target);
+    formData.delete('allergens'); // handled separately below since checkboxes share one name
+    const body = Object.fromEntries(formData.entries());
     body.pickup_time = body.pickup_time.replace('T', ' ') + ':00';
+    body.allergens = Array.from(backdrop.querySelectorAll('input[name="allergens"]:checked'))
+      .map((cb) => cb.value).join(',');
 
     try {
       if (existing) {

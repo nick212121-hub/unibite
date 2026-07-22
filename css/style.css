@@ -106,7 +106,17 @@ label {
   justify-content: space-between;
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 1000;
+}
+
+/* Prevent Leaflet map from creating a stacking context above the topbar */
+.leaflet-pane,
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 400 !important;
+}
+.leaflet-control {
+  z-index: 500 !important;
 }
 .topbar .brand {
   font-family: var(--font-display);
@@ -239,6 +249,25 @@ main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 1.5rem;
 .tag-status-active { background: #E4EEDE; color: var(--color-primary-dark); }
 .tag-status-inactive { background: #EFEFEF; color: var(--color-text-muted); }
 
+.allergen-checklist {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.4rem 0.8rem;
+  background: var(--color-bg);
+  border-radius: 12px;
+  padding: 0.8rem 0.9rem;
+}
+.allergen-check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.allergen-check input { width: auto; }
+
 .listing-footer { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .portions-count { font-weight: 700; font-size: 0.85rem; }
 .distance-chip { font-size: 0.78rem; color: var(--color-text-muted); }
@@ -288,10 +317,75 @@ main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 1.5rem;
   box-shadow: var(--shadow-card-hover);
 }
 
-/* Responsive */
+/* ============================================
+   Responsive — tablet (max 860px)
+   ============================================ */
+@media (max-width: 860px) {
+  .topbar { padding: 0.7rem 1rem; gap: 0.5rem; }
+  .topbar .brand { font-size: 1.15rem; }
+  .topbar nav button { padding: 0.4em 0.6em; font-size: 0.82rem; }
+  .credit-badge { font-size: 0.8rem; padding: 0.3em 0.7em 0.3em 0.4em; }
+  .credit-badge .coin { width: 17px; height: 17px; font-size: 0.7rem; }
+  /* Truncate long names so the topbar doesn't overflow */
+  .topbar .row > span:first-child {
+    max-width: 110px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ============================================
+   Responsive — mobile (max 640px)
+   ============================================ */
 @media (max-width: 640px) {
-  .topbar { flex-wrap: wrap; gap: 0.6rem; padding: 0.8rem 1rem; }
-  .topbar nav { width: 100%; justify-content: space-between; }
-  main { padding: 1rem; }
+  /* Topbar: brand + user info on row 1, nav on row 2 */
+  .topbar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.7rem 0.9rem;
+  }
+  .topbar .brand { font-size: 1.1rem; }
+  /* Push the user/logout row to the right end of row 1 */
+  .topbar .row { margin-left: auto; gap: 0.4rem; }
+  /* Nav takes full width on row 2 */
+  .topbar nav {
+    width: 100%;
+    justify-content: space-around;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    padding-top: 0.4rem;
+  }
+  .topbar nav button { font-size: 0.78rem; padding: 0.35em 0.5em; }
+  /* Hide full name on very small screens — credits badge is enough identity */
+  .topbar .row > span:first-child { display: none; }
+  /* Log out button: icon-only on mobile */
+  #logout-btn { padding: 0.4em 0.7em; font-size: 0.8rem; }
+
+  main { padding: 0.8rem; }
   .listing-grid { grid-template-columns: 1fr; }
+
+  /* Feed filter bar: stack vertically */
+  #main-content .row:first-of-type {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #main-content .row:first-of-type input,
+  #main-content .row:first-of-type button { width: 100%; }
+}
+
+/* Notification dot on nav tabs */
+.notif-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #E8453C;
+  border-radius: 50%;
+  margin-left: 4px;
+  vertical-align: middle;
+  box-shadow: 0 0 0 2px var(--color-primary);
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.75; }
 }
