@@ -43,6 +43,15 @@ const api = {
   createListing: (body) => apiFetch('listings/create.php', { method: 'POST', body: JSON.stringify(body) }),
   updateListing: (body) => apiFetch('listings/update.php', { method: 'PUT', body: JSON.stringify(body) }),
   deleteListing: (id) => apiFetch('listings/delete.php', { method: 'DELETE', body: JSON.stringify({ id }) }),
+  uploadPhoto: (file) => {
+    const formData = new FormData();
+    formData.append('photo', file);
+    return fetch(`${API_BASE}/listings/upload_photo.php`, {
+      method: 'POST',
+      credentials: 'include',
+      body: formData, // no Content-Type header — browser sets multipart boundary automatically
+    }).then((r) => r.json());
+  },
 
   // ---- requests ----
   createRequest: (listingId) => apiFetch('requests/create.php', { method: 'POST', body: JSON.stringify({ listing_id: listingId }) }),
