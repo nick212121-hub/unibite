@@ -92,12 +92,12 @@ function renderAuth(mode, errorMsg = '') {
 function renderShell() {
   root.innerHTML = `
     <header class="topbar">
-      <div class="brand">UniBite<span class="dot">.</span></div>
+      <div class="brand"><span class="dot">-</span>UniBite<span class="dot">-</span></div>
       <nav id="main-nav">
-        <button data-view="feed">Feed <span class="notif-dot hidden" id="dot-feed"></span></button>
-        <button data-view="my-listings">My listings <span class="notif-dot hidden" id="dot-my-listings"></span></button>
-        <button data-view="my-requests">My requests <span class="notif-dot hidden" id="dot-my-requests"></span></button>
-        ${state.user.role === 'admin' ? `<button data-view="admin">Admin</button>` : ''}
+        <button data-view="feed">🍽️ <span class="nav-text">Feed</span> <span class="notif-dot hidden" id="dot-feed"></span></button>
+        <button data-view="my-listings">📋 <span class="nav-text">My listings</span> <span class="notif-dot hidden" id="dot-my-listings"></span></button>
+        <button data-view="my-requests">📬 <span class="nav-text">My requests</span> <span class="notif-dot hidden" id="dot-my-requests"></span></button>
+        ${state.user.role === 'admin' ? `<button data-view="admin">⚙️ <span class="nav-text">Admin</span></button>` : ''}
       </nav>
       <div class="row">
         <span style="color:#EFEBDD;font-size:0.88rem;font-weight:600">${escapeHtml(state.user.name)}</span>
@@ -507,14 +507,6 @@ function openListingModal(existing = null) {
           <textarea name="notes" rows="3">${existing ? escapeHtml(existing.notes || '') : ''}</textarea>
         </div>
         <div class="field">
-          <label>Photo (optional)</label>
-          ${existing && existing.photo_url
-            ? `<div style="margin-bottom:0.5rem"><img src="${escapeHtml(existing.photo_url)}" style="width:100%;max-height:140px;object-fit:cover;border-radius:10px" /></div>`
-            : ''}
-          <input type="file" name="photo" accept="image/*" id="photo-input" style="padding:0.4em 0" />
-          <div id="photo-preview" style="margin-top:0.5rem"></div>
-        </div>
-        <div class="field">
           <label>Known allergens (optional) — EU list of 14 major allergens</label>
           <div class="allergen-checklist">
             ${EU_ALLERGENS.map((a) => {
@@ -556,40 +548,14 @@ function openListingModal(existing = null) {
   backdrop.querySelector('#cancel-modal').addEventListener('click', () => backdrop.remove());
   backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.remove(); });
 
-  // Live photo preview
-  backdrop.querySelector('#photo-input').addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const preview = backdrop.querySelector('#photo-preview');
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      preview.innerHTML = `<img src="${ev.target.result}" style="width:100%;max-height:140px;object-fit:cover;border-radius:10px" />`;
-    };
-    reader.readAsDataURL(file);
-  });
-
   backdrop.querySelector('#listing-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
     formData.delete('allergens'); // handled separately below since checkboxes share one name
-    formData.delete('photo');     // handled separately via uploadPhoto
     const body = Object.fromEntries(formData.entries());
     body.pickup_time = body.pickup_time.replace('T', ' ') + ':00';
     body.allergens = Array.from(backdrop.querySelectorAll('input[name="allergens"]:checked'))
       .map((cb) => cb.value).join(',');
-
-    // If a photo was selected, upload it first and get the URL back
-    const photoFile = backdrop.querySelector('#photo-input').files[0];
-    if (photoFile) {
-      try {
-        const result = await api.uploadPhoto(photoFile);
-        if (result.url) body.photo_url = result.url;
-        else { toast(result.error || 'Photo upload failed', true); return; }
-      } catch {
-        toast('Photo upload failed', true);
-        return;
-      }
-    }
 
     try {
       if (existing) {

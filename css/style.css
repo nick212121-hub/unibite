@@ -107,6 +107,8 @@ label {
   position: sticky;
   top: 0;
   z-index: 1000;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
 }
 
 /* Prevent Leaflet map from creating a stacking context above the topbar */
@@ -321,12 +323,11 @@ main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 1.5rem;
    Responsive — tablet (max 860px)
    ============================================ */
 @media (max-width: 860px) {
-  .topbar { padding: 0.7rem 1rem; gap: 0.5rem; }
+  .topbar { padding: 0.7rem 1rem; gap: 0.4rem; }
   .topbar .brand { font-size: 1.15rem; }
   .topbar nav button { padding: 0.4em 0.6em; font-size: 0.82rem; }
   .credit-badge { font-size: 0.8rem; padding: 0.3em 0.7em 0.3em 0.4em; }
   .credit-badge .coin { width: 17px; height: 17px; font-size: 0.7rem; }
-  /* Truncate long names so the topbar doesn't overflow */
   .topbar .row > span:first-child {
     max-width: 110px;
     white-space: nowrap;
@@ -337,34 +338,25 @@ main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 1.5rem;
 
 /* ============================================
    Responsive — mobile (max 640px)
+   Icon-only nav: hide text, show emoji only
+   so the topbar NEVER wraps or overlaps
    ============================================ */
 @media (max-width: 640px) {
-  /* Topbar: brand + user info on row 1, nav on row 2 */
-  .topbar {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding: 0.7rem 0.9rem;
-  }
-  .topbar .brand { font-size: 1.1rem; }
-  /* Push the user/logout row to the right end of row 1 */
-  .topbar .row { margin-left: auto; gap: 0.4rem; }
-  /* Nav takes full width on row 2 */
-  .topbar nav {
-    width: 100%;
-    justify-content: space-around;
-    border-top: 1px solid rgba(255,255,255,0.15);
-    padding-top: 0.4rem;
-  }
-  .topbar nav button { font-size: 0.78rem; padding: 0.35em 0.5em; }
-  /* Hide full name on very small screens — credits badge is enough identity */
+  .topbar { padding: 0.6rem 0.8rem; gap: 0.3rem; }
+  .topbar .brand { font-size: 1rem; }
+  /* Hide nav button text, keep only the icon */
+  .topbar nav button .nav-text { display: none; }
+  .topbar nav button { padding: 0.4em 0.55em; font-size: 1rem; }
+  /* Hide username entirely */
   .topbar .row > span:first-child { display: none; }
-  /* Log out button: icon-only on mobile */
-  #logout-btn { padding: 0.4em 0.7em; font-size: 0.8rem; }
+  /* Shrink logout button */
+  #logout-btn { padding: 0.35em 0.6em; font-size: 0.78rem; }
+  .credit-badge { font-size: 0.75rem; padding: 0.25em 0.6em 0.25em 0.35em; }
+  .credit-badge .coin { width: 15px; height: 15px; font-size: 0.65rem; }
 
   main { padding: 0.8rem; }
   .listing-grid { grid-template-columns: 1fr; }
 
-  /* Feed filter bar: stack vertically */
   #main-content .row:first-of-type {
     flex-direction: column;
     align-items: stretch;
