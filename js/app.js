@@ -113,6 +113,7 @@ function renderShell() {
     if (notifPollIntervalId) clearInterval(notifPollIntervalId);
     window.removeEventListener('focus', refreshUser);
     window.removeEventListener('focus', checkNotifications);
+    console.log(`👋 User "${state.user.name}" logged out at ${new Date().toLocaleTimeString()}`);
     await api.logout();
     state.user = null;
     renderAuth('login');
