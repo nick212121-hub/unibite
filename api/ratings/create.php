@@ -48,11 +48,10 @@ try {
     $stmt = $pdo->prepare("INSERT INTO ratings (request_id, stars, comment) VALUES (?, ?, ?)");
     $stmt->execute([$requestId, $stars, $comment ?: null]);
 
-    // Cook earns 1 bonus credit when the rating exceeds 3/5 (spec B4)
-    if ($stars > 3) {
-        $pdo->prepare("UPDATE users SET credits = credits + 1 WHERE id = ?")
-            ->execute([$request['cook_id']]);
-    }
+    
+   $creditDelta = 1 + ($stars > 3 ? 1 : 0);
+$pdo->prepare("UPDATE users SET credits = credits + ? WHERE id = ?")
+    ->execute([$creditDelta, $request['cook_id']]);
 
     $pdo->commit();
 } catch (Exception $e) {
