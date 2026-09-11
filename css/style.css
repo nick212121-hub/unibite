@@ -306,7 +306,7 @@ main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 1.5rem;
   background: rgba(38,48,42,0.45);
   display: flex; align-items: center; justify-content: center;
   padding: 1.5rem;
-  z-index: 50;
+  z-index: 1100;
 }
 .modal {
   background: var(--color-surface);
