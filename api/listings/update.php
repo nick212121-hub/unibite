@@ -33,6 +33,7 @@ $photoUrl = isset($body['photo_url']) ? trim($body['photo_url']) : $listing['pho
 $allergens = isset($body['allergens']) ? trim($body['allergens']) : $listing['allergens'];
 $pickupLocation = isset($body['pickup_location']) ? trim($body['pickup_location']) : $listing['pickup_location'];
 $pickupTime = isset($body['pickup_time']) ? trim($body['pickup_time']) : $listing['pickup_time'];
+$portionsAvailable = isset($body['portions_available']) ? max(0, (int)$body['portions_available']) : $listing['portions_available'];
 
 if ($title === '') {
     json_response(["error" => "Title cannot be empty"], 400);
@@ -46,9 +47,9 @@ if (strtotime($pickupTime) === false) {
 
 $stmt = $pdo->prepare(
     "UPDATE listings
-     SET title = ?, notes = ?, photo_url = ?, allergens = ?, pickup_location = ?, pickup_time = ?
+     SET title = ?, notes = ?, photo_url = ?, allergens = ?, pickup_location = ?, pickup_time = ?, portions_available = ?
      WHERE id = ?"
 );
-$stmt->execute([$title, $notes, $photoUrl ?: null, $allergens ?: null, $pickupLocation, $pickupTime, $listingId]);
+$stmt->execute([$title, $notes, $photoUrl ?: null, $allergens ?: null, $pickupLocation, $pickupTime, $portionsAvailable, $listingId]);
 
 json_response(["message" => "Listing updated"]);

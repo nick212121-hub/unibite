@@ -516,11 +516,11 @@ function openListingModal(existing = null) {
             }).join('')}
           </div>
         </div>
-        ${!existing ? `
-          <div class="field">
-            <label>Portions available</label>
-            <input type="number" name="portions" min="1" required value="1" />
-          </div>` : ''}
+        <div class="field">
+  <label>${existing ? 'Portions available' : 'Portions available'}</label>
+  <input type="number" name="portions_available" min="0" required
+    value="${existing ? existing.portions_available : '1'}" />
+</div>
         <div class="field">
           <label>Pickup location (name)</label>
           <input type="text" name="pickup_location" required value="${existing ? escapeHtml(existing.pickup_location) : ''}" placeholder="e.g. Dorm B, Room 12" />
