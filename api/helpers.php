@@ -62,6 +62,7 @@ function apply_late_rating_penalties($pdo, $userId) {
 // - expired: more than 48h since created_at
 // - inactive: within 48h but 0 portions available
 // - active: within 48h and has portions available
+
 function compute_listing_status($listing) {
     $createdAt = strtotime($listing['created_at']);
     $hoursSinceCreation = (time() - $createdAt) / 3600;

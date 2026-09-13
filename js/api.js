@@ -4,7 +4,7 @@
 // of the app never touches fetch() directly.
 // ============================================
 
-const API_BASE = 'api'; // relative to index.html — works wherever the folder is mounted
+const API_BASE = 'api'; 
 
 async function apiFetch(path, options = {}) {
   const res = await fetch(`${API_BASE}/${path}`, {

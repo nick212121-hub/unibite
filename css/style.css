@@ -1,10 +1,4 @@
-/* ============================================
-   UniBite — Design tokens
-   Palette: a community-kitchen feel — deep basil
-   green as the anchor, warm mustard for actions,
-   plum for allergen/warning tags. Cards read like
-   little serving plates: soft, rounded, stackable.
-   ============================================ */
+
 :root {
   --color-bg: #F1F4EC;
   --color-surface: #FFFFFF;

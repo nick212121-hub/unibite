@@ -12,8 +12,6 @@ const state = {
 
 const root = document.getElementById('app');
 
-// The 14 major allergens the EU requires food businesses to declare
-// (https://www.eufic.org/en/healthy-living/article/list-of-the-14-most-common-food-allergens)
 const EU_ALLERGENS = [
   'Cereals containing gluten', 'Crustaceans', 'Eggs', 'Fish', 'Peanuts',
   'Soybeans', 'Milk', 'Nuts', 'Celery', 'Mustard',
@@ -132,8 +130,8 @@ function renderShell() {
 // NOTIFICATION DOTS
 // Tracks the IDs the user has already seen in
 // localStorage. Polls every 12s for new ones.
-// Dot appears on the tab, disappears when visited.
 // ============================================
+
 let notifPollIntervalId = null;
 
 function seenKey(tab) { return `unibite_seen_${state.user.id}_${tab}`; }
@@ -208,10 +206,8 @@ function startNotifPolling() {
 }
 
 // Keeps the credit badge honest even when the change happened in a
-// DIFFERENT browser session (e.g. the cook approving your request while
-// you're sitting on the Feed). There's no WebSocket here, so we simply
-// re-check every few seconds, and immediately whenever this tab regains
-// focus — both are plain JS events, no reload involved.
+// DIFFERENT browser session, with plain JS events, no reload involved.
+
 let creditPollIntervalId = null;
 function startCreditPolling() {
   if (creditPollIntervalId) clearInterval(creditPollIntervalId);
@@ -608,9 +604,6 @@ function openListingModal(existing = null) {
   });
 }
 
-// ============================================
-// Placeholders — built in the next pass
-// ============================================
 // ============================================
 // MY REQUESTS (two tabs: incoming as cook, outgoing as consumer)
 // ============================================
