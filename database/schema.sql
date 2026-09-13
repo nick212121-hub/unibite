@@ -17,7 +17,7 @@ CREATE TABLE users (
     email VARCHAR(150) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('student', 'admin') NOT NULL DEFAULT 'student',
-    credits INT NOT NULL DEFAULT 5,           -- new users start with 5 credits (Γ2)
+    credits INT NOT NULL DEFAULT 5,         
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -33,14 +33,14 @@ CREATE TABLE listings (
     title VARCHAR(150) NOT NULL,
     notes TEXT,
     photo_url VARCHAR(255) DEFAULT NULL,
-    allergens VARCHAR(255) DEFAULT NULL,       -- comma-separated list, e.g. "gluten,nuts"
+    allergens VARCHAR(255) DEFAULT NULL,       
     portions_total INT NOT NULL,
     portions_available INT NOT NULL,
     pickup_location VARCHAR(255) NOT NULL,
     pickup_time DATETIME NOT NULL,
     latitude DECIMAL(10,7) DEFAULT NULL,
     longitude DECIMAL(10,7) DEFAULT NULL,
-    is_deleted TINYINT(1) NOT NULL DEFAULT 0,  -- manual delete by cook
+    is_deleted TINYINT(1) NOT NULL DEFAULT 0,  
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (cook_id) REFERENCES users(id) ON DELETE CASCADE
 );
