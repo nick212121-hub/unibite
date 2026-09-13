@@ -522,6 +522,14 @@ function openListingModal(existing = null) {
     value="${existing ? existing.portions_available : '1'}" />
 </div>
         <div class="field">
+          <label>Photo (optional)</label>
+          ${existing && existing.photo_url
+            ? `<div style="margin-bottom:0.5rem"><img src="${escapeHtml(existing.photo_url)}" style="width:100%;max-height:140px;object-fit:cover;border-radius:10px" /></div>`
+            : ''}
+          <input type="file" name="photo" accept="image/*" id="photo-input" style="padding:0.4em 0" />
+          <div id="photo-preview" style="margin-top:0.5rem"></div>
+        </div>
+        <div class="field">
           <label>Pickup location (name)</label>
           <input type="text" name="pickup_location" required value="${existing ? escapeHtml(existing.pickup_location) : ''}" placeholder="e.g. Dorm B, Room 12" />
         </div>
@@ -549,14 +557,40 @@ function openListingModal(existing = null) {
   backdrop.querySelector('#cancel-modal').addEventListener('click', () => backdrop.remove());
   backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.remove(); });
 
+    // Live photo preview
+  backdrop.querySelector('#photo-input').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const preview = backdrop.querySelector('#photo-preview');
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      preview.innerHTML = `<img src="${ev.target.result}" style="width:100%;max-height:140px;object-fit:cover;border-radius:10px" />`;
+    };
+    reader.readAsDataURL(file);
+  });
+
   backdrop.querySelector('#listing-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
     formData.delete('allergens'); // handled separately below since checkboxes share one name
+    formData.delete('photo');     // handled separately via uploadPhoto
     const body = Object.fromEntries(formData.entries());
     body.pickup_time = body.pickup_time.replace('T', ' ') + ':00';
     body.allergens = Array.from(backdrop.querySelectorAll('input[name="allergens"]:checked'))
       .map((cb) => cb.value).join(',');
+
+          // If a photo was selected, upload it first and get the URL back
+    const photoFile = backdrop.querySelector('#photo-input').files[0];
+    if (photoFile) {
+      try {
+        const result = await api.uploadPhoto(photoFile);
+        if (result.url) body.photo_url = result.url;
+        else { toast(result.error || 'Photo upload failed', true); return; }
+      } catch {
+        toast('Photo upload failed', true);
+        return;
+      }
+    }
 
     try {
       if (existing) {
