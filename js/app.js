@@ -593,7 +593,8 @@ function openListingModal(existing = null) {
         body.id = existing.id;
         await api.updateListing(body);
       } else {
-        body.portions = parseInt(body.portions, 10);
+        body.portions = parseInt(body.portions_available, 10);
+        delete body.portions_available;
         await api.createListing(body);
       }
       backdrop.remove();
